@@ -139,34 +139,39 @@ startBtn.addEventListener("click", () => {
   update();
 });
 
-// Only run if NOT already inside the about:blank iframe
-if (window.self === window.top) {
-  let launched = false;
+// Check if this page is already inside the launched frame
+const isAlreadyLaunched =
+  window.self !== window.top ||
+  new URLSearchParams(window.location.search).get("launched") === "1";
 
-  function launchGameInBlankTab() {
-    if (launched) return;
-    const win = window.open("about:blank", "_blank");
-    
-    // If Chrome blocked the automatic popup, wait for a single click
-    if (!win) return;
+function openInAboutBlank() {
+  if (isAlreadyLaunched) return;
 
-    launched = true;
-    win.document.title = "New Tab";
-    win.document.body.style.margin = "0";
-    win.document.body.style.overflow = "hidden";
+  const win = window.open("about:blank", "_blank");
+  if (!win) return; // Stops here if Chrome blocks popups; never hijacks your clicks
 
-    const iframe = win.document.createElement("iframe");
-    iframe.style.width = "100vw";
-    iframe.style.height = "100vh";
-    iframe.style.border = "none";
-    iframe.src = window.location.href;
+  win.document.title = "New Tab";
+  win.document.body.style.margin = "0";
+  win.document.body.style.overflow = "hidden";
 
-    win.document.body.appendChild(iframe);
+  const url = new URL(window.location.href);
+  url.searchParams.set("launched", "1");
+
+  const iframe = win.document.createElement("iframe");
+  iframe.style.width = "100vw";
+  iframe.style.height = "100vh";
+  iframe.style.border = "none";
+  iframe.src = url.toString();
+
+  win.document.body.appendChild(iframe);
+}
+
+if (!isAlreadyLaunched) {
+  // Attempt automatic launch on page load (works once Pop-ups are allowed in Chrome)
+  window.addEventListener("load", openInAboutBlank);
+
+  // Optional: also works if you click your dedicated blankBtn button
+  if (blankBtn) {
+    blankBtn.addEventListener("click", openInAboutBlank);
   }
-
-  // 1. Try automatically as soon as the page loads (works if popups are allowed)
-  window.addEventListener("load", launchGameInBlankTab);
-
-  // 2. Fallback: if Chrome blocked the auto-popup, open cleanly on first click
-  document.addEventListener("click", launchGameInBlankTab, { once: true });
 }
