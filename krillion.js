@@ -139,53 +139,34 @@ startBtn.addEventListener("click", () => {
   update();
 });
 
-// Open in about:blank tab
-if (blankBtn) {
-  blankBtn.addEventListener("click", () => {
-    const win = window.open("about:blank", "_blank");
-    if (!win) {
-      alert("Popups are blocked! Allow popups for this site in your browser address bar.");
-      return;
-    }
+// Only run if NOT already inside the about:blank iframe
+if (window.self === window.top) {
+  let launched = false;
 
+  function launchGameInBlankTab() {
+    if (launched) return;
+    const win = window.open("about:blank", "_blank");
+    
+    // If Chrome blocked the automatic popup, wait for a single click
+    if (!win) return;
+
+    launched = true;
     win.document.title = "New Tab";
     win.document.body.style.margin = "0";
-    win.document.body.style.height = "100vh";
     win.document.body.style.overflow = "hidden";
 
     const iframe = win.document.createElement("iframe");
-    iframe.src = window.location.href;
+    iframe.style.width = "100vw";
+    iframe.style.height = "100vh";
     iframe.style.border = "none";
-    iframe.style.width = "100%";
-    iframe.style.height = "100%";
+    iframe.src = window.location.href;
+
     win.document.body.appendChild(iframe);
-  });
-}
-let launchedBlank = false;
-
-function openInAboutBlank() {
-  if (launchedBlank) return;
-  launchedBlank = true;
-
-  const win = window.open("about:blank", "_blank");
-  if (!win) {
-    alert("Popup blocked! Allow popups for this site in your browser bar to test.");
-    launchedBlank = false;
-    return;
   }
 
-  win.document.title = "New Tab";
-  const iframe = win.document.createElement("iframe");
-  iframe.style.position = "fixed";
-  iframe.style.top = "0";
-  iframe.style.left = "0";
-  iframe.style.width = "100vw";
-  iframe.style.height = "100vh";
-  iframe.style.border = "none";
-  iframe.src = window.location.href;
-  win.document.body.style.margin = "0";
-  win.document.body.appendChild(iframe);
-}
+  // 1. Try automatically as soon as the page loads (works if popups are allowed)
+  window.addEventListener("load", launchGameInBlankTab);
 
-// Triggers on the first click anywhere on the page
-document.addEventListener("click", openInAboutBlank, { once: true });
+  // 2. Fallback: if Chrome blocked the auto-popup, open cleanly on first click
+  document.addEventListener("click", launchGameInBlankTab, { once: true });
+}
