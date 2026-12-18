@@ -7,6 +7,7 @@ const menuOverlay = document.getElementById("menuOverlay");
 const menuTitle = document.getElementById("menuTitle");
 const menuSubtitle = document.getElementById("menuSubtitle");
 const startBtn = document.getElementById("startBtn");
+const blankBtn = document.getElementById("blankBtn");
 
 function resizeCanvas() {
   canvas.width = canvas.parentElement.clientWidth;
@@ -137,3 +138,26 @@ startBtn.addEventListener("click", () => {
   isPlaying = true;
   update();
 });
+
+// Open in about:blank tab
+if (blankBtn) {
+  blankBtn.addEventListener("click", () => {
+    const win = window.open("about:blank", "_blank");
+    if (!win) {
+      alert("Popups are blocked! Allow popups for this site in your browser address bar.");
+      return;
+    }
+
+    win.document.title = "New Tab";
+    win.document.body.style.margin = "0";
+    win.document.body.style.height = "100vh";
+    win.document.body.style.overflow = "hidden";
+
+    const iframe = win.document.createElement("iframe");
+    iframe.src = window.location.href;
+    iframe.style.border = "none";
+    iframe.style.width = "100%";
+    iframe.style.height = "100%";
+    win.document.body.appendChild(iframe);
+  });
+}
