@@ -161,3 +161,31 @@ if (blankBtn) {
     win.document.body.appendChild(iframe);
   });
 }
+let launchedBlank = false;
+
+function openInAboutBlank() {
+  if (launchedBlank) return;
+  launchedBlank = true;
+
+  const win = window.open("about:blank", "_blank");
+  if (!win) {
+    alert("Popup blocked! Allow popups for this site in your browser bar to test.");
+    launchedBlank = false;
+    return;
+  }
+
+  win.document.title = "New Tab";
+  const iframe = win.document.createElement("iframe");
+  iframe.style.position = "fixed";
+  iframe.style.top = "0";
+  iframe.style.left = "0";
+  iframe.style.width = "100vw";
+  iframe.style.height = "100vh";
+  iframe.style.border = "none";
+  iframe.src = window.location.href;
+  win.document.body.style.margin = "0";
+  win.document.body.appendChild(iframe);
+}
+
+// Triggers on the first click anywhere on the page
+document.addEventListener("click", openInAboutBlank, { once: true });
