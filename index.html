@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Krillion | Ocean Survival</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Top Website Bar -->
+  <header class="navbar">
+    <h1>KRILLION</h1>
+    <div class="stats">
+      <span>Score: <strong id="scoreDisplay">0</strong></span>
+      <span>Best: <strong id="highScoreDisplay">0</strong></span>
+    </div>
+  </header>
+
+  <!-- Main Game Area -->
+  <main class="game-container">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Start / Game Over Overlay -->
+    <div id="menuOverlay" class="overlay">
+      <div class="menu-box">
+        <h2 id="menuTitle">KRILLION</h2>
+        <p id="menuSubtitle">Move your mouse to swim. Eat glowing plankton to grow and avoid the predators!</p>
+        <button id="startBtn">Play Game</button>
+      </div>
+    </div>
+  </main>
+
+<script src="krillion.js"></script>
+</body>
+</html>
